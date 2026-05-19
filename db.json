@@ -1,0 +1,25 @@
+{
+  "persons": [
+    {
+      "id": "1",
+      "name": "محمد أحمد",
+      "number": "0912345678"
+    },
+    {
+      "id": "2",
+      "name": "سارة علي",
+      "number": "0923456789"
+    },
+    {
+      "name": "رند 1",
+      "number": "176848753",
+      "id": "2hv_Wz13KfM"
+    },
+    {
+      "name": "محمد",
+      "number": "6781417684617",
+      "id": "GOeRxBKHKtY"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
