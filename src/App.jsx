@@ -1,100 +1,139 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
-import "./index.css";
+import { useState, useEffect } from 'react'
+import axios from 'axios'
 
-const baseUrl = "http://localhost:3000/persons";
+import Filter from './components/Filter'
+import PersonForm from './components/PersonForm'
+import Persons from './components/Persons'
+import Countries from './Countries'
 
 function App() {
-  const [persons, setPersons] = useState([]);
-  const [name, setName] = useState("");
-  const [number, setNumber] = useState("");
-  const [search, setSearch] = useState("");
+  const [persons, setPersons] = useState([])
+  const [newName, setNewName] = useState('')
+  const [newNumber, setNewNumber] = useState('')
+  const [filter, setFilter] = useState('')
 
   useEffect(() => {
-    axios.get(baseUrl).then((res) => setPersons(res.data));
-  }, []);
+    axios
+      .get('http://localhost:3001/persons')
+      .then(response => {
+        setPersons(response.data)
+      })
+  }, [])
 
-  const addPerson = (e) => {
-    e.preventDefault();
+  const handleNumberChange = (event) => {
+    const value = event.target.value
 
-    if (!name || !number) {
-      alert("املئي البيانات");
-      return;
+    if (/^[0-9]*$/.test(value)) {
+      setNewNumber(value)
+    }
+  }
+
+  const addPerson = (event) => {
+    event.preventDefault()
+
+    if (newName.trim() === '' || newNumber.trim() === '') {
+      alert('Please fill all fields')
+      return
     }
 
-    const newPerson = { name, number };
+    const existingPerson = persons.find(
+      person =>
+        person.name.toLowerCase() ===
+        newName.toLowerCase()
+    )
 
-    axios.post(baseUrl, newPerson).then((res) => {
-      setPersons([...persons, res.data]);
-      setName("");
-      setNumber("");
-    });
-  };
+    if (existingPerson) {
+      const confirmUpdate = window.confirm(
+        `${newName} already exists. Do you want to update the number?`
+      )
 
-  const handleDelete = (id) => {
-    axios.delete(`${baseUrl}/${id}`).then(() => {
-      setPersons(persons.filter((p) => p.id !== id));
-    });
-  };
+      if (confirmUpdate) {
+        const updatedPersons = persons.map(person =>
+          person.id === existingPerson.id
+            ? { ...person, number: newNumber }
+            : person
+        )
 
-  const filtered = persons.filter((p) =>
-    p.name.toLowerCase().includes(search.toLowerCase())
-  );
+        setPersons(updatedPersons)
+
+        alert('Number updated successfully')
+      }
+
+      setNewName('')
+      setNewNumber('')
+      return
+    }
+
+    const personObject = {
+      id: String(persons.length + 1),
+      name: newName,
+      number: newNumber
+    }
+
+    setPersons(persons.concat(personObject))
+
+    setNewName('')
+    setNewNumber('')
+  }
+
+  const personsToShow = filter
+    ? persons.filter(person =>
+        person.name
+          .toLowerCase()
+          .includes(filter.toLowerCase())
+      )
+    : persons
 
   return (
-    <div className="container">
-      <h1 className="title">📞 Phonebook</h1>
+    <div
+      style={{
+        backgroundColor: '#f4f4f4',
+        minHeight: '100vh',
+        padding: '30px',
+        fontFamily: 'Arial'
+      }}
+    >
+      <div
+        style={{
+          maxWidth: '500px',
+          margin: 'auto',
+          backgroundColor: 'white',
+          padding: '25px',
+          borderRadius: '12px',
+          boxShadow: '0 0 10px rgba(0,0,0,0.1)'
+        }}
+      >
+        <h1 style={{ textAlign: 'center' }}>
+          📱 Phonebook App
+        </h1>
 
-      <input
-        className="search"
-        placeholder="🔍 Search..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-
-      <form onSubmit={addPerson} className="form">
-        <input
-          className="input"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
+        <Filter
+          value={filter}
+          onChange={(e) =>
+            setFilter(e.target.value)
+          }
         />
 
-        <input
-          className="input"
-          placeholder="Number"
-          value={number}
-          onChange={(e) => setNumber(e.target.value)}
+        <h2>Add Contact</h2>
+
+        <PersonForm
+          onSubmit={addPerson}
+          name={newName}
+          number={newNumber}
+          onNameChange={(e) =>
+            setNewName(e.target.value)
+          }
+          onNumberChange={handleNumberChange}
         />
 
-        <button className="btn" type="submit">
-          ➕ Add Contact
-        </button>
-      </form>
+        <h2>Contacts</h2>
 
-      <div className="list">
-        {filtered.length === 0 ? (
-          <p className="empty">🚫 No contacts found</p>
-        ) : (
-          filtered.map((p) => (
-            <div key={p.id} className="card">
-              <div>
-                <h3>{p.name}</h3>
-                <p>{p.number}</p>
-              </div>
+        <Persons persons={personsToShow} />
 
-              <button
-                className="deleteBtn"
-                onClick={() => handleDelete(p.id)}
-              >
-                ❌
-              </button>
-            </div>
-          ))
-        )}
+        <Countries />
       </div>
     </div>
-  );
+  )
 }
 
-export default App;
+export default App
